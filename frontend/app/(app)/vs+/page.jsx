@@ -33,7 +33,7 @@ export default function VSPlusPage() {
       try {
         setLoading(true);
         // Fetch videos WITHOUT auth - public endpoint for preview
-        const res = await fetch(`${API_BASE_URL}${ENDPOINT.fetchAllStreamingVideos}`);
+        const res = await fetch(`${API_BASE_URL}${ENDPOINT.fetchAllStreamingVideos}`, { cache: "no-store" });
         const data = await res.json();
         if (data?.data) {
           setVideos(data.data);

@@ -82,7 +82,7 @@ const getVideoStream = async (req, res) => {
       res.writeHead(200, {
         "Content-Length": fileSize,
         "Content-Type": "video/mp4",
-        "Cache-Control": "public, max-age=3600",
+        "Cache-Control": "private, no-store",
       });
       fs.createReadStream(videoPath).pipe(res);
       return;
@@ -102,7 +102,7 @@ const getVideoStream = async (req, res) => {
       "Accept-Ranges": "bytes",
       "Content-Length": contentLength,
       "Content-Type": "video/mp4",
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": "private, no-store",
       Connection: "keep-alive",
     };
 
