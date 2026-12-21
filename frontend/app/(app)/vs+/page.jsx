@@ -12,6 +12,7 @@ import { PlayCircleIcon, Crown, Sparkles, Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { api } from "@/lib/api.client";
+import { getVideoInfo } from "@/lib/video.info";
 import SubscribeModal from "@/components/atom/SubscribeModal";
 import LoginModal from "@/components/atom/LoginModal";
 import { useRouter } from "next/navigation";
@@ -175,7 +176,7 @@ export default function VSPlusPage() {
                         video.key,
                       )
                     }
-                    alt={video.name || "Premium video"}
+                    alt={getVideoInfo(video.id)?.title || video.name || "Premium video"}
                     fill
                     className={cn(
                       "object-cover transition-all duration-500",
@@ -222,7 +223,7 @@ export default function VSPlusPage() {
 
                 <div>
                   <h3 className="text-white text-sm md:text-base font-medium group-hover:text-[#c1a362] transition-colors line-clamp-2">
-                    {video.name || "Premium Video"}
+                    {getVideoInfo(video.id)?.title || video.name || "Premium Video"}
                   </h3>
                 </div>
               </div>

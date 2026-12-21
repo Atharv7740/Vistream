@@ -4,17 +4,20 @@ import { api, API_BASE_URL, ENDPOINT } from "@/lib/api.client";
 import { cn } from "@/lib/utils";
 import { FolderLockIcon, ArrowLeft, Loader2Icon } from "lucide-react";
 import Link from "next/link";
-import React, { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import VideoPlayer from "@/components/atom/VideoPlayer";
 import SubscribeModal from "@/components/atom/SubscribeModal";
 import LoginModal from "@/components/atom/LoginModal";
+import { getVideoInfo, LICENCE_URL } from "@/lib/video.info";
 
-function WatchPremium({ searchParams }) {
-  const params = React.use(searchParams);
-  const videoId = params?.id;
-  const source = params?.source;
-  const key = params?.key;
+function WatchPremium() {
+  const params = useSearchParams();
+  const videoId = params.get("id");
+  const info = getVideoInfo(videoId);
+  const source = params.get("source");
+  const key = params.get("key");
   const userData = useSelector((state) => state.user);
   const isLoggedIn = userData?.isLoggedIn;
   const isPremium = userData?.user?.isPremium;
@@ -200,11 +203,24 @@ function WatchPremium({ searchParams }) {
 
           {/* Video Info */}
           <div className="mt-6 space-y-2">
-            <h1 className="text-2xl font-bold text-white">VS+ Original</h1>
+            <h1 className="text-2xl font-bold text-white">{info?.title || "VS+ Original"}</h1>
             <p className="text-gray-400">
               Enjoy this exclusive premium content. Thank you for being a
               premium member!
             </p>
+            {info && (
+              <p className="text-sm text-gray-500">
+                {info.credit},{" "}
+                <a
+                  href={LICENCE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                >
+                  CC BY 3.0
+                </a>
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -241,14 +257,33 @@ function WatchPremium({ searchParams }) {
 
         {/* Video Info */}
         <div className="p-4 space-y-2">
-          <h1 className="text-xl font-bold text-white">VS+ Original</h1>
+          <h1 className="text-xl font-bold text-white">{info?.title || "VS+ Original"}</h1>
           <p className="text-gray-400 text-sm">
             Enjoy this exclusive premium content.
           </p>
+          {info && (
+            <p className="text-xs text-gray-500">
+              {info.credit},{" "}
+              <a
+                href={LICENCE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+              >
+                CC BY 3.0
+              </a>
+            </p>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-export default WatchPremium;
+export default function WatchPremiumPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-black" />}>
+      <WatchPremium />
+    </Suspense>
+  );
+}

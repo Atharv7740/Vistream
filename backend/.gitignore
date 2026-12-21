@@ -1,9 +1,13 @@
 # Local videos (keep sample if needed)
 videos/*.mp4
 !videos/sample.mp4
+!videos/sintel-trailer.mp4
+!videos/big-buck-bunny-trailer.mp4
 
 # Thumbnails
-thumbnails/
+thumbnails/*
+!thumbnails/sintel-trailer.jpg
+!thumbnails/big-buck-bunny-trailer.jpg
 
 # Logs
 logs/
