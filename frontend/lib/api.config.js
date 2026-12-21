@@ -12,6 +12,7 @@ export const API_BASE_URL = configuredApiBaseUrl?.includes(".onrender.com")
 export const ENDPOINT = {
   // Authentication
   login: "/api/auth/login",
+  demoLogin: "/api/auth/demo",
   signup: "/api/auth/signup",
   logout: "/api/auth/logout",
   refresh: "/api/auth/refresh",

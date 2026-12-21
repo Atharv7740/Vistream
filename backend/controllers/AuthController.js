@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const { Subscription } = require("../models/Subscription");
 const sendEmail = require("../dynamicEmail");
 
 const JWT_SECRET = process.env.JWT_SECRET_KEY;
@@ -9,6 +10,12 @@ const JWT_REFRESH_SECRET =
 const ACCESS_TOKEN_EXPIRY = process.env.ACCESS_TOKEN_EXPIRY || "24h";
 const REFRESH_TOKEN_EXPIRY = process.env.REFRESH_TOKEN_EXPIRY || "7d";
 const NODE_ENV = process.env.NODE_ENV || "development";
+
+// Shared account so visitors can try premium without paying.
+// ".invalid" is a reserved domain, so no real inbox can own this address.
+const DEMO_EMAIL = "demo@vistream.invalid";
+const DEMO_ORDER_ID = "demo_access";
+const DEMO_PREMIUM_DAYS = 30;
 
 const cookieOptions = {
   httpOnly: true,
@@ -122,7 +129,7 @@ async function signUpHandler(req, res) {
     }
 
     const existingUser = await User.findOne({ email: email.toLowerCase() });
-    if (existingUser) {
+    if (existingUser || email.trim().toLowerCase() === DEMO_EMAIL) {
       return res
         .status(400)
         .json({ message: "User already exists", status: "failure" });
@@ -194,6 +201,65 @@ async function loginHandler(req, res) {
     });
   } catch (err) {
     res.status(500).json({ message: "Login failed", status: "failure" });
+  }
+}
+
+// Logs the visitor in to the demo account and keeps its premium access active.
+async function demoLoginHandler(req, res) {
+  try {
+    let user = await User.findOne({ email: DEMO_EMAIL });
+    if (!user) {
+      user = await User.create({
+        name: "Demo User",
+        email: DEMO_EMAIL,
+        // Random and never shared: this account is only opened from here
+        password: crypto.randomBytes(32).toString("hex"),
+      });
+    }
+
+    const now = new Date();
+    await Subscription.findOneAndUpdate(
+      { razorpayOrderId: DEMO_ORDER_ID },
+      {
+        $set: {
+          userId: user._id,
+          plan: "monthly",
+          amount: 0,
+          status: "active",
+          startDate: now,
+          endDate: new Date(
+            now.getTime() + DEMO_PREMIUM_DAYS * 24 * 60 * 60 * 1000,
+          ),
+        },
+      },
+      { upsert: true },
+    );
+
+    const accessToken = generateAccessToken(user._id, user.email);
+    const refreshToken = generateRefreshToken(user._id);
+
+    // The account is shared, so each visitor starts with an empty watchlist
+    user.wishlist = [];
+    user.refreshToken = refreshToken;
+    await user.save({ validateBeforeSave: false });
+
+    setAuthCookies(res, accessToken, refreshToken);
+
+    res.status(200).json({
+      message: "Logged in to the demo account",
+      status: "success",
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        isPremium: true,
+        wishlist: user.wishlist,
+        createdAt: user.createdAt,
+      },
+    });
+  } catch (err) {
+    console.error("Demo login error:", err);
+    res.status(500).json({ message: "Demo login failed", status: "failure" });
   }
 }
 
@@ -420,6 +486,7 @@ async function dashboard(req, res) {
 module.exports = {
   signUpHandler,
   loginHandler,
+  demoLoginHandler,
   logoutHandler,
   refreshTokenHandler,
   forgetPasswordHandler,

@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ENDPOINT } from "@/lib/api.client";
 import { setLoginDetails } from "@/redux/userSlice";
-import { LucideLoader2 } from "lucide-react";
+import { Crown, LucideLoader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState,useEffect} from "react"; 
 import { useDispatch, useSelector } from "react-redux";
@@ -66,9 +66,24 @@ function Login() {
     }
   }
 
-  
+  async function onDemoLogin() {
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await api.post(ENDPOINT.demoLogin);
+      dispatch(setLoginDetails(response.data.user));
+      router.push("/");
+    } catch (err) {
+      console.error("Demo Login Error:", err);
+      setError("Demo login is not available right now. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <Card className="bg-white text-black h-[50vh] w-[30vw] min-w-fit sm:h-[60vh] p-6 flex flex-col gap-8 shadow-lg rounded-4xl border border-zinc-800">
+    <Card className="bg-white text-black min-h-[50vh] w-[30vw] min-w-fit sm:min-h-[60vh] p-6 flex flex-col gap-8 shadow-lg rounded-4xl border border-zinc-800">
       
       {/* Header */}
       <CardHeader className="p-0">
@@ -143,6 +158,18 @@ function Login() {
           Login{" "}
           {loading && <LucideLoader2 className="animate-spin ml-2 w-4 h-4" />}
         </Button>
+
+        <Button
+          className="w-full bg-[#c1a362] text-black hover:bg-[#b09352]"
+          onClick={onDemoLogin}
+          disabled={loading}
+        >
+          <Crown className="mr-2 w-4 h-4" />
+          Try Premium Demo
+        </Button>
+        <p className="text-xs text-zinc-500 text-center">
+          No sign up or payment needed.
+        </p>
       </CardFooter>
     </Card>
   );

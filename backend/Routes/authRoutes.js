@@ -1,6 +1,7 @@
 const express = require("express");
 const {
   loginHandler,
+  demoLoginHandler,
   logoutHandler,
   signUpHandler,
   authMiddleware,
@@ -13,6 +14,7 @@ const {
 const router = express.Router();
 
 router.post("/login", loginHandler);
+router.post("/demo", demoLoginHandler);
 router.post("/signup", signUpHandler);
 router.post("/refresh", refreshTokenHandler);
 router.patch("/forgetPassword", forgetPasswordHandler);
